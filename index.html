@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TuTurnoAhorra — Cooperativas y Ahorro por Turnos</title>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-light: #ede9fe;
+      --accent: #ec4899;
+      --bg: #1e1b4b;
+      --card: rgba(255, 255, 255, 0.92);
+      --text: #1e1b4b;
+      --muted: #52527a;
+      --border: #ddd6fe;
+      --ok: #15803d;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --radius: 18px;
+      --shadow: 0 14px 34px rgba(46, 16, 101, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .gif-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .gif-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(30, 27, 75, 0.42) 0%, rgba(46, 16, 101, 0.58) 100%);
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.38rem;
+      color: var(--primary-dark);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rate-pill {
+      background: var(--primary-light);
+      border: 1px solid #c4b5fd;
+      color: var(--primary-dark);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 1.16rem;
+      color: var(--primary-dark);
+    }
+
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(124, 58, 237, 0.28);
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.06s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .btn-secondary { background: var(--primary-light); color: var(--primary-dark); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; }
+
+    .calc-box {
+      background: #f5f3ff;
+      border: 1px solid #c4b5fd;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .calc-result {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: #dcfce7; color: var(--ok); }
+    .badge-warn { background: #fef3c7; color: var(--warn); }
+    .badge-base { background: var(--primary-light); color: var(--primary-dark); }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.96);
+      margin-bottom: 10px;
+    }
+
+    .terms-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #f5f3ff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .terms-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .terms-check-label input[type="checkbox"] {
+      width: auto;
+      margin-bottom: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 16, 56, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10000;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(15, 10, 45, 0.45);
+      border: 1px solid var(--border);
+    }
+
+    .modal-card.narrow {
+      max-width: 560px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      z-index: 20000;
+      max-width: 350px;
+    }
+  </style>
+</head>
+<body>
+  <div class="gif-bg"></div>
+  <div class="gif-overlay"></div>
+
+  <div class="container">
+    <header class="topbar">
+      <div class="brand" id="brandTrigger" title="TuTurnoAhorra">
+        <div class="brand-logo">TA</div>
+        <div>
+          <h1>TuTurnoAhorra</h1>
+          <p>Cooperativas y ahorro por turnos • Conversión automática a Bs</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm hidden" id="btnReopenMemberPanel">Abrir mi panel</button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="btnQuickLogout">Salir</button>
+        <div class="rate-pill" id="bcvRateBadge">Tasa BCV del día: Bs 0,00</div>
+      </div>
+    </header>
+
+    <!-- PANEL DE ANUNCIOS / INFORMACIÓN EDITABLE -->
+    <section class="card" id="announcementSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+        <h2 class="card-title" style="margin-bottom:0;" id="publicAnnouncementTitle">Avisos y Novedades</h2>
+        <span class="badge badge-base">Información Oficial</span>
+      </div>
+      <p class="card-sub" style="margin-bottom:0; white-space:pre-line;" id="publicAnnouncementText">
+        Bienvenidas a TuTurnoAhorra. Revisa los grupos disponibles, mantén tu perfil verificado y respeta las fechas de cada turno.
+      </p>
+    </section>
+
+    <!-- CALCULADORA RÁPIDA PÚBLICA (SOLO USD -> BS) -->
+    <section class="card" id="publicCalculatorCard">
+      <h2 class="card-title">Calculadora de Equivalencia en Bolívares</h2>
+      <p class="card-sub">Consulta cuánto equivale un monto en dólares según la tasa BCV vigente.</p>
+      <div class="calc-box">
+        <label for="calcUsdInput">Cantidad a pagar en Dólares (USD)</label>
+        <input type="text" inputmode="decimal" id="calcUsdInput" placeholder="Ej: 20" autocomplete="off" />
+        <div style="font-size:0.85rem; color:var(--muted);">Equivalente estimado en Bolívares:</div>
+        <div class="calc-result" id="calcBsResult">Bs 0,00</div>
+      </div>
+    </section>
+
+    <!-- ACCESO DE PARTICIPANTES -->
+    <section class="card" id="authCard">
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" id="tabRegister">Registrarme y validar correo</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="tabLogin">Ya tengo cuenta (entrar con mi correo)</button>
+      </div>
+
+      <div id="registerPanel">
+        <h2 class="card-title">Crear cuenta de participante</h2>
+        <p class="card-sub">Te enviaremos un código de 6 dígitos a tu correo para abrir tu panel privado.</p>
+        <div class="grid-2">
+          <div>
+            <label for="regNombre">Nombres</label>
+            <input type="text" id="regNombre" placeholder="Ej: María" autocomplete="given-name" />
+          </div>
+          <div>
+            <label for="regApellido">Apellidos</label>
+            <input type="text" id="regApellido" placeholder="Ej: Pérez" autocomplete="family-name" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="regCedula">Cédula de identidad</label>
+            <input type="text" id="regCedula" placeholder="Ej: V-12345678" autocomplete="off" />
+          </div>
+          <div>
+            <label for="regTelefono">Teléfono / WhatsApp</label>
+            <input type="tel" id="regTelefono" placeholder="Ej: 0414-0000000" autocomplete="tel" />
+          </div>
+        </div>
+        <label for="regEmail">Correo electrónico</label>
+        <input type="email" id="regEmail" placeholder="tu-correo@ejemplo.com" autocomplete="off" />
+
+        <div class="terms-row">
+          <label class="terms-check-label" for="acceptTermsCheckbox">
+            <input type="checkbox" id="acceptTermsCheckbox" />
+            <span>Acepto los Términos y Condiciones de TuTurnoAhorra</span>
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnOpenTermsModal">Leer términos y condiciones</button>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btnSendOtp">Enviar código de verificación</button>
+
+        <div id="otpBox" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);">
+          <label for="otpInput">Código de 6 dígitos enviado a tu correo</label>
+          <input type="text" id="otpInput" maxlength="6" placeholder="123456" autocomplete="one-time-code" />
+          <button type="button" class="btn btn-primary" id="btnVerifyOtp">Validar código y abrir mi panel</button>
+        </div>
+      </div>
+
+      <div id="loginPanel" class="hidden">
+        <h2 class="card-title">Iniciar sesión con tu correo</h2>
+        <p class="card-sub">Ingresa el correo con el que te registraste para abrir tu panel privado.</p>
+        <label for="loginEmailInput">Correo electrónico registrado</label>
+        <input type="email" id="loginEmailInput" placeholder="tu-correo@ejemplo.com" autocomplete="off" />
+        <button type="button" class="btn btn-primary" id="btnLoginOnlyEmail">Entrar a mi panel</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- VENTANA / PANEL PRIVADO DE LA PARTICIPANTE -->
+  <div id="memberModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memberGreeting">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="card-title" id="memberGreeting" style="margin-bottom:4px;">Hola</h2>
+          <div id="memberKycBadge"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnMinimizeMemberPanel">Minimizar</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnLogoutUser">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-mtab="mTabProfile">Mi Verificación y Datos</button>
+        <button type="button" class="tab-btn" data-mtab="mTabGroups">Cooperativas y Turnos</button>
+        <button type="button" class="tab-btn" data-mtab="mTabPayments">Subir Comprobante de Pago</button>
+      </div>
+
+      <!-- SUB-PESTAÑA 1: VERIFICACIÓN -->
+      <div id="mTabProfile">
+        <p class="card-sub">Completa tus datos personales y adjunta tus documentos (cédula, selfie y RIF) para tu expediente.</p>
+        <div class="grid-2">
+          <div>
+            <label for="kycOccupation">Ocupación / Actividad</label>
+            <select id="kycOccupation">
+              <option value="Emprendedora / Comercio">Emprendedora / Comercio</option>
+              <option value="Empleada / Sector Público o Privado">Empleada / Sector Público o Privado</option>
+              <option value="Profesional independiente">Profesional independiente</option>
+              <option value="Otra actividad">Otra actividad</option>
+            </select>
+          </div>
+          <div>
+            <label for="kycWorkplace">Lugar donde trabaja o ejerce</label>
+            <input type="text" id="kycWorkplace" placeholder="Ej: Centro de la ciudad / Empresa" autocomplete="off" />
+          </div>
+        </div>
+        <label for="kycAddress">Dirección exacta de habitación</label>
+        <input type="text" id="kycAddress" placeholder="Sector, calle, casa o edificio" autocomplete="street-address" />
+
+        <div class="grid-2">
+          <div>
+            <label for="kycCurrencyPref">Preferencia de aporte</label>
+            <select id="kycCurrencyPref">
+              <option value="Bolívares (tasa BCV del día)">Bolívares (tasa BCV del día)</option>
+              <option value="Dólares (USD)">Dólares (USD)</option>
+            </select>
+          </div>
+          <div>
+            <label for="kycEmergencyContact">Contacto de respaldo (nombre y teléfono)</label>
+            <input type="text" id="kycEmergencyContact" placeholder="Ej: Ana Gómez — 0412-0000000" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="kycCedulaFile">Foto de cédula de identidad</label>
+            <input type="file" id="kycCedulaFile" accept="image/*,.pdf" />
+          </div>
+          <div>
+            <label for="kycSelfieFile">Foto selfie sosteniendo cédula</label>
+            <input type="file" id="kycSelfieFile" accept="image/*" />
+          </div>
+        </div>
+        <label for="kycRifFile">Foto o PDF del RIF actualizado</label>
+        <input type="file" id="kycRifFile" accept="image/*,.pdf" />
+
+        <button type="button" class="btn btn-primary" id="btnSaveMemberKyc">Guardar verificación</button>
+      </div>
+
+      <!-- SUB-PESTAÑA 2: COOPERATIVAS Y TURNOS -->
+      <div id="mTabGroups" class="hidden">
+        <p class="card-sub">Grupos de ahorro activos. Al solicitar un cupo se te asigna el siguiente turno disponible.</p>
+        <div id="memberGroupsList"></div>
+      </div>
+
+      <!-- SUB-PESTAÑA 3: SUBIR COMPROBANTE DE PAGO -->
+      <div id="mTabPayments" class="hidden">
+        <p class="card-sub">Cuando realices tu pago o abono, registra los datos de la transferencia o pago móvil y adjunta tu comprobante para verificación.</p>
+
+        <div class="grid-2">
+          <div>
+            <label for="payGroupSelect">Cooperativa / Turno cancelado</label>
+            <select id="payGroupSelect"></select>
+          </div>
+          <div>
+            <label for="payBankName">Banco donde hiciste el pago</label>
+            <input type="text" id="payBankName" placeholder="Ej: Banco de Venezuela, Mercantil, Banesco" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="payReference">Número de referencia</label>
+            <input type="text" id="payReference" placeholder="Ej: 0048192736" autocomplete="off" />
+          </div>
+          <div>
+            <label for="payPhone">Teléfono pagador / asociado</label>
+            <input type="tel" id="payPhone" placeholder="Ej: 0414-1234567" autocomplete="tel" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="payAmount">Monto cancelado (en Bs o USD)</label>
+            <input type="text" inputmode="decimal" id="payAmount" placeholder="Ej: 50.000,00 o 20" autocomplete="off" />
+          </div>
+          <div>
+            <label for="payReceiptFile">Comprobante de pago (imagen o captura)</label>
+            <input type="file" id="payReceiptFile" accept="image/*,.pdf" />
+          </div>
+        </div>
+
+        <label for="payNotes">Observación adicional (opcional)</label>
+        <input type="text" id="payNotes" placeholder="Ej: Abono del turno #3" autocomplete="off" />
+
+        <button type="button" class="btn btn-primary" id="btnSubmitPaymentProof">Enviar comprobante para verificación</button>
+
+        <h3 style="margin:20px 0 10px;">Mis comprobantes reportados</h3>
+        <div id="memberPaymentsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENTANA / PANEL PRIVADO DE ADMINISTRACIÓN -->
+  <div id="secretAdminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Panel Secreto — TuTurnoAhorra">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="card-title" style="margin-bottom:4px;">Panel Secreto — TuTurnoAhorra</h2>
+          <p class="card-sub" style="margin:0;">Gestiona cooperativas, turnos, participantes, comprobantes de pago, anuncios y tasa BCV.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseSecretPanel">Cerrar</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-stab="sTabGroups">Crear cooperativas</button>
+        <button type="button" class="tab-btn" data-stab="sTabMembers">Expedientes y verificación</button>
+        <button type="button" class="tab-btn" data-stab="sTabPayments">Comprobantes de pago</button>
+        <button type="button" class="tab-btn" data-stab="sTabStorage">Tasa BCV del día y base de datos</button>
+      </div>
+
+      <!-- TAB 1: CREAR COOPERATIVAS / SANES Y CONTROL DE TURNOS -->
+      <div id="sTabGroups">
+        <h3 style="margin-bottom:10px;">Crear nueva cooperativa o sane</h3>
+        <div class="grid-2">
+          <div>
+            <label for="grpTitle">Nombre del grupo / cooperativa</label>
+            <input type="text" id="grpTitle" placeholder="Ej: COOPERATIVA AÑO NUEVO" autocomplete="off" />
+          </div>
+          <div>
+            <label for="grpFrequency">Frecuencia</label>
+            <select id="grpFrequency">
+              <option value="Semanal">Semanal</option>
+              <option value="Quincenal (cada 15 días)" selected>Quincenal (cada 15 días)</option>
+              <option value="Mensual">Mensual</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="grpAmountUsd">Monto en Dólares (USD) — opcional si es en Bs</label>
+            <input type="text" inputmode="decimal" id="grpAmountUsd" placeholder="Ej: 10" autocomplete="off" />
+          </div>
+          <div>
+            <label for="grpAmountBs">Monto en Bolívares (Bs) — opcional si es en USD</label>
+            <input type="text" inputmode="decimal" id="grpAmountBs" placeholder="Ej: 50.000,00" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="grpSlots">Cantidad de puestos / turnos</label>
+            <input type="number" min="2" max="50" id="grpSlots" placeholder="Ej: 10" autocomplete="off" />
+          </div>
+          <div>
+            <label for="grpStartDate">Fecha de inicio</label>
+            <input type="date" id="grpStartDate" />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btnCreateCooperative">Publicar cooperativa</button>
+
+        <h3 style="margin:20px 0 10px;">Cooperativas creadas (editar, eliminar o gestionar turnos)</h3>
+        <div id="adminGroupsList"></div>
+      </div>
+
+      <!-- TAB 2: PARTICIPANTES -->
+      <div id="sTabMembers" class="hidden">
+        <div id="adminMembersList"></div>
+      </div>
+
+      <!-- TAB 3: COMPROBANTES DE PAGO -->
+      <div id="sTabPayments" class="hidden">
+        <p class="card-sub">Revisa el banco, número de referencia, teléfono, monto y comprobante adjunto de cada pago reportado.</p>
+        <div id="adminPaymentsList"></div>
+      </div>
+
+      <!-- TAB 4: ANUNCIOS EDITABLES, TASA BCV Y RESPALDOS -->
+      <div id="sTabStorage" class="hidden">
+        <h3>Anuncio / Panel Informativo Público</h3>
+        <label for="cfgAnnouncementTitle">Título del anuncio</label>
+        <input type="text" id="cfgAnnouncementTitle" placeholder="Ej: Avisos y Novedades" autocomplete="off" />
+        <label for="cfgAnnouncementText">Mensaje o información que verán en la página</label>
+        <textarea id="cfgAnnouncementText" rows="3" placeholder="Escribe aquí cualquier aviso, cambio de fecha o información importante..." autocomplete="off"></textarea>
+
+        <h3>Tasa BCV del Día y GIF de Fondo</h3>
+        <div class="grid-2">
+          <div>
+            <label for="cfgBcvRate">Tasa oficial BCV (Bs por 1 USD)</label>
+            <input type="text" inputmode="decimal" id="cfgBcvRate" autocomplete="off" />
+          </div>
+          <div>
+            <label for="cfgBgGif">URL de imagen o GIF de fondo</label>
+            <input type="url" id="cfgBgGif" placeholder="https://..." autocomplete="off" />
+          </div>
+        </div>
+
+        <h3>Publicación Pública en GitHub (para incógnito y otros celulares)</h3>
+        <label for="cfgPublicStateUrl">URL pública RAW del JSON en GitHub (opcional, se arma sola con Usuario + Repo + Archivo)</label>
+        <input type="url" id="cfgPublicStateUrl" placeholder="https://raw.githubusercontent.com/breidyacuna/tuturnoahorra-respaldo/main/expedientes_cooperativas.json" autocomplete="off" />
+
+        <h3>Alertas por Correo (EmailJS)</h3>
+        <label for="cfgAdminNotifyEmail">Tu correo para recibir avisos de registros, cupos y pagos</label>
+        <input type="email" id="cfgAdminNotifyEmail" placeholder="admin@ejemplo.com" autocomplete="off" />
+        <div class="grid-2">
+          <div>
+            <label for="cfgEjsService">EmailJS Service ID</label>
+            <input type="text" id="cfgEjsService" autocomplete="off" />
+          </div>
+          <div>
+            <label for="cfgEjsTemplate">EmailJS Template ID</label>
+            <input type="text" id="cfgEjsTemplate" autocomplete="off" />
+          </div>
+        </div>
+        <label for="cfgEjsKey">EmailJS Public Key</label>
+        <input type="text" id="cfgEjsKey" autocomplete="off" />
+
+        <h3>Base de Datos en la Nube (Firebase Firestore)</h3>
+        <div class="grid-2">
+          <div>
+            <label for="cfgFbApiKey">Firebase API Key</label>
+            <input type="text" id="cfgFbApiKey" autocomplete="off" />
+          </div>
+          <div>
+            <label for="cfgFbAuthDomain">Firebase Auth Domain</label>
+            <input type="text" id="cfgFbAuthDomain" autocomplete="off" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="cfgFbProjectId">Firebase Project ID</label>
+            <input type="text" id="cfgFbProjectId" autocomplete="off" />
+          </div>
+          <div>
+            <label for="cfgFbAppId">Firebase App ID</label>
+            <input type="text" id="cfgFbAppId" autocomplete="off" />
+          </div>
+        </div>
+
+        <h3>Almacenamiento de Documentos y Comprobantes (Cloudinary)</h3>
+        <div class="grid-2">
+          <div>
+            <label for="cfgCloudName">Cloudinary Cloud Name</label>
+            <input type="text" id="cfgCloudName" autocomplete="off" />
+          </div>
+          <div>
+            <label for="cfgUploadPreset">Cloudinary Unsigned Upload Preset</label>
+            <input type="text" id="cfgUploadPreset" autocomplete="off" />
+          </div>
+        </div>
+
+        <h3>Respaldo Automático en GitHub (JSON)</h3>
+        <div class="grid-2">
+          <div>
+            <label for="cfgGhOwner">Usuario GitHub</label>
+            <input type="text" id="cfgGhOwner" placeholder="breidyacuna" autocomplete="off" />
+          </div>
+          <div>
+            <label for="cfgGhRepo">Repositorio respaldo</label>
+            <input type="text" id="cfgGhRepo" placeholder="tuturnoahorra-respaldo" autocomplete="off" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="cfgGhPath">Archivo JSON</label>
+            <input type="text" id="cfgGhPath" value="expedientes_cooperativas.json" autocomplete="off" />
+          </div>
+          <div>
+            <label for="cfgGhToken">Token de GitHub (ghp_...)</label>
+            <input type="password" id="cfgGhToken" autocomplete="new-password" />
+          </div>
+        </div>
+
+        <label for="cfgSecretPin">PIN de acceso al Panel Privado</label>
+        <input type="password" id="cfgSecretPin" placeholder="1234" autocomplete="new-password" />
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+          <button type="button" class="btn btn-primary" id="btnSaveAllConfig">Guardar configuración</button>
+          <button type="button" class="btn btn-secondary" id="btnBackupNow">Respaldar ahora en GitHub</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE TÉRMINOS Y CONDICIONES -->
+  <div id="termsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal-card narrow">
+      <div class="modal-header">
+        <h2 class="card-title" id="termsModalTitle" style="margin:0;">Términos y Condiciones de TuTurnoAhorra</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCloseTermsModal">Cerrar</button>
+      </div>
+      <p class="card-sub" style="margin-bottom:10px;">
+        Al registrarte y participar en los grupos de ahorro por turnos en <strong>TuTurnoAhorra</strong>, aceptas las siguientes normas de convivencia y responsabilidad:
+      </p>
+      <div style="font-size:0.9rem; line-height:1.5; color:var(--text); margin-bottom:16px;">
+        <p><strong>1. Veracidad de datos:</strong> Declaras que tu cédula, correo electrónico, teléfono y documentos de respaldo son reales y corresponden a tu persona.</p>
+        <p><strong>2. Puntualidad en los aportes:</strong> Cada participante se compromete a realizar su aporte en la fecha acordada según el cronograma y la modalidad (USD a tasa BCV o monto en Bs) del grupo.</p>
+        <p><strong>3. Asignación de turnos:</strong> Los cupos se ocupan por orden o asignación administrativa y cada turno conlleva el compromiso de cumplir hasta el cierre del ciclo.</p>
+        <p><strong>4. Verificación de pagos:</strong> Todo comprobante reportado debe incluir banco, teléfono, número de referencia y captura o soporte legible.</p>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCancelTermsModal">Cancelar</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnConfirmTermsModal">He leído y acepto las condiciones</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script type="module">
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getFirestore, doc, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+    const STORE_KEY = 'tuturnoahorra_state_v1';
+    let pendingUser = null;
+    let otpCode = '';
+
+    const initialState = {
+      currentEmail: null,
+      members: {},
+      cooperatives: [],
+      payments: [],
+      config: {
+        secretPin: '1234',
+        bcvRate: 50.0,
+        bgGif: 'https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM2U5Z2x0aW80eG56eG56eG56eG56eG56eG56eG56eG56eG56/26uf2JHNV0Tq3gK6A/giphy.gif',
+        announcementTitle: 'Avisos y Novedades',
+        announcementText: 'Bienvenidas a TuTurnoAhorra. Revisa los grupos disponibles, mantén tu perfil verificado y respeta las fechas de cada turno.',
+        publicStateUrl: '',
+        adminNotifyEmail: '',
+        ejsService: 'service_y3z10jg',
+        ejsTemplate: 'templete_ehoj5m5',
+        ejsKey: 'UWTgN2hYYcFvt6eSd',
+        fbApiKey: '',
+        fbAuthDomain: '',
+        fbProjectId: '',
+        fbAppId: '',
+        cloudName: '',
+        uploadPreset: '',
+        ghOwner: '',
+        ghRepo: '',
+        ghPath: 'expedientes_cooperativas.json',
+        ghToken: ''
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(initialState);
+        const parsed = JSON.parse(raw);
+        const savedCfg = parsed.config || {};
+        return {
+          ...structuredClone(initialState),
+          ...parsed,
+          config: {
+            ...initialState.config,
+            ...savedCfg,
+            ejsService: (savedCfg.ejsService || '').trim() || initialState.config.ejsService,
+            ejsTemplate: (savedCfg.ejsTemplate || '').trim() || initialState.config.ejsTemplate,
+            ejsKey: (savedCfg.ejsKey || '').trim() || initialState.config.ejsKey
+          },
+          members: parsed.members || {},
+          cooperatives: parsed.cooperatives || [],
+          payments: parsed.payments || []
+        };
+      } catch {
+        return structuredClone(initialState);
+      }
+    }
+
+    function getPublicJsonUrl(cfg) {
+      if (cfg.publicStateUrl && cfg.publicStateUrl.trim()) {
+        return cfg.publicStateUrl.trim();
+      }
+      if (cfg.ghOwner && cfg.ghRepo) {
+        const path = (cfg.ghPath || 'expedientes_cooperativas.json').trim().replace(/^\/+/, '');
+        return `https://raw.githubusercontent.com/${encodeURIComponent(cfg.ghOwner.trim())}/${encodeURIComponent(cfg.ghRepo.trim())}/main/${path}`;
+      }
+      return '';
+    }
+
+    async function hydrateSharedPublicData() {
+      const url = getPublicJsonUrl(state.config);
+      if (!url) return;
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (Array.isArray(remote.cooperatives) && remote.cooperatives.length) {
+          state.cooperatives = remote.cooperatives;
+        }
+        if (remote.members && typeof remote.members === 'object') {
+          state.members = { ...remote.members, ...state.members };
+        }
+        if (Array.isArray(remote.payments) && remote.payments.length) {
+          const byId = new Map((state.payments || []).map(p => [p.id, p]));
+          remote.payments.forEach(p => { if (!byId.has(p.id)) byId.set(p.id, p); });
+          state.payments = Array.from(byId.values());
+        }
+        if (remote.publicConfig && typeof remote.publicConfig === 'object') {
+          const pc = remote.publicConfig;
+          if (Number(pc.bcvRate) > 0 && (!localStorage.getItem(STORE_KEY) || !state.config.bcvRate)) {
+            state.config.bcvRate = Number(pc.bcvRate);
+          }
+          if (pc.bcvRate) state.config.bcvRate = Number(pc.bcvRate);
+          if (pc.announcementTitle) state.config.announcementTitle = pc.announcementTitle;
+          if (pc.announcementText) state.config.announcementText = pc.announcementText;
+          if (pc.bgGif) state.config.bgGif = pc.bgGif;
+        }
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        applyAppearanceAndBcv();
+        renderMemberPanel();
+      } catch (e) {
+        console.warn('Public JSON sync:', e);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      syncMemberFirestore();
+    }
+
+    function clearAuthInputs() {
+      ['regEmail', 'loginEmailInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    function notify(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => el.classList.add('hidden'), 3800);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function parseMoneyInput(rawVal) {
+      if (rawVal === null || rawVal === undefined) return NaN;
+      let str = String(rawVal).trim().replace(/\s+/g, '');
+      if (!str) return NaN;
+
+      if (str.includes('.') && str.includes(',')) {
+        const lastDot = str.lastIndexOf('.');
+        const lastComma = str.lastIndexOf(',');
+        if (lastComma > lastDot) {
+          str = str.replace(/\./g, '').replace(',', '.');
+        } else {
+          str = str.replace(/,/g, '');
+        }
+      } else if (str.includes('.')) {
+        const parts = str.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+          str = str.replace(/\./g, '');
+        }
+      } else if (str.includes(',')) {
+        const parts = str.split(',');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+          str = str.replace(/,/g, '');
+        } else {
+          str = str.replace(',', '.');
+        }
+      }
+
+      const num = parseFloat(str);
+      return isNaN(num) ? NaN : num;
+    }
+
+    function formatBs(num) {
+      return 'Bs ' + Number(num || 0).toLocaleString('es-VE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function applyAppearanceAndBcv() {
+      const rate = Number(state.config.bcvRate) > 0 ? Number(state.config.bcvRate) : 50.0;
+      document.getElementById('bcvRateBadge').textContent = `Tasa BCV del día: ${formatBs(rate)}`;
+      updateBsCalculation();
+
+      const gifUrl = (state.config.bgGif || '').trim();
+      const gifEl = document.querySelector('.gif-bg');
+      if (gifEl && gifUrl) {
+        gifEl.style.backgroundImage = `url("${gifUrl}")`;
+      }
+
+      const annTitle = (state.config.announcementTitle || 'Avisos y Novedades').trim();
+      const annText = (state.config.announcementText || '').trim();
+      const titleEl = document.getElementById('publicAnnouncementTitle');
+      const textEl = document.getElementById('publicAnnouncementText');
+      if (titleEl) titleEl.textContent = annTitle;
+      if (textEl) textEl.textContent = annText || 'Sin anuncios por los momentos.';
+    }
+
+    function updateBsCalculation() {
+      const usd = parseMoneyInput(document.getElementById('calcUsdInput')?.value || 0);
+      const rate = Number(state.config.bcvRate) > 0 ? Number(state.config.bcvRate) : 50.0;
+      const safeUsd = isNaN(usd) || usd < 0 ? 0 : usd;
+      document.getElementById('calcBsResult').textContent = formatBs(safeUsd * rate);
+    }
+
+    async function syncMemberFirestore() {
+      const c = state.config;
+      const email = state.currentEmail;
+      if (!email || !state.members[email]) return;
+      if (!c.fbApiKey || !c.fbProjectId || !c.fbAppId) return;
+      try {
+        const appName = 'tuturnoahorra_fs_app';
+        const app = getApps().find(a => a.name === appName) || initializeApp({
+          apiKey: c.fbApiKey.trim(),
+          authDomain: (c.fbAuthDomain || '').trim(),
+          projectId: c.fbProjectId.trim(),
+          appId: c.fbAppId.trim()
+        }, appName);
+        const db = getFirestore(app);
+        await setDoc(doc(db, 'participantes', encodeURIComponent(email)), state.members[email], { merge: true });
+      } catch (e) {
+        console.warn('Firestore sync:', e);
+      }
+    }
+
+    async function fetchMemberFirestore(email) {
+      const c = state.config;
+      if (!c.fbApiKey || !c.fbProjectId || !c.fbAppId) return null;
+      try {
+        const appName = 'tuturnoahorra_fs_app';
+        const app = getApps().find(a => a.name === appName) || initializeApp({
+          apiKey: c.fbApiKey.trim(),
+          authDomain: (c.fbAuthDomain || '').trim(),
+          projectId: c.fbProjectId.trim(),
+          appId: c.fbAppId.trim()
+        }, appName);
+        const db = getFirestore(app);
+        const snap = await getDoc(doc(db, 'participantes', encodeURIComponent(email)));
+        return snap.exists() ? snap.data() : null;
+      } catch (e) {
+        console.warn('Firestore fetch:', e);
+        return null;
+      }
+    }
+
+    async function uploadToCloudinary(file, cfg) {
+      if (!cfg.cloudName || !cfg.uploadPreset) {
+        return await readFileAsDataUrl(file);
+      }
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('upload_preset', cfg.uploadPreset.trim());
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName.trim())}/auto/upload`, {
+        method: 'POST',
+        body: fd
+      });
+      const data = await res.json();
+      if (!res.ok || !data.secure_url) {
+        throw new Error(data.error?.message || 'Error al subir archivo a Cloudinary.');
+      }
+      return data.secure_url;
+    }
+
+    async function sendVerificationCode(toEmail, code) {
+      const c = state.config;
+      if (!c.ejsService || !c.ejsTemplate || !c.ejsKey) {
+        throw new Error('Falta configurar EmailJS en el panel de configuración.');
+      }
+      emailjs.init({ publicKey: c.ejsKey.trim() });
+      await emailjs.send(c.ejsService.trim(), c.ejsTemplate.trim(), {
+        to_email: toEmail,
+        verification_code: code,
+        app_name: 'TuTurnoAhorra'
+      });
+    }
+
+    async function notifyAdminAlert(summaryText) {
+      const c = state.config;
+      if (!c.adminNotifyEmail || !c.ejsService || !c.ejsTemplate || !c.ejsKey) return;
+      try {
+        emailjs.init({ publicKey: c.ejsKey.trim() });
+        await emailjs.send(c.ejsService.trim(), c.ejsTemplate.trim(), {
+          to_email: c.adminNotifyEmail.trim(),
+          verification_code: 'AVISO',
+          app_name: `TuTurnoAhorra — ${summaryText}`
+        });
+      } catch (e) {
+        console.warn('Admin email alert:', e);
+      }
+    }
+
+    function buildBackupPayload() {
+      return {
+        members: state.members,
+        cooperatives: state.cooperatives,
+        payments: state.payments || [],
+        publicConfig: {
+          bcvRate: state.config.bcvRate,
+          announcementTitle: state.config.announcementTitle,
+          announcementText: state.config.announcementText,
+          bgGif: state.config.bgGif
+        }
+      };
+    }
+
+    async function backupToGitHub(payloadObj, cfg) {
+      if (!cfg.ghOwner || !cfg.ghRepo || !cfg.ghToken) return;
+      const owner = cfg.ghOwner.trim();
+      const repo = cfg.ghRepo.trim();
+      const path = (cfg.ghPath || 'expedientes_cooperativas.json').trim().replace(/^\/+/, '');
+      const token = cfg.ghToken.trim();
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`;
+
+      let sha = null;
+      const getRes = await fetch(apiUrl, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+      });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing.sha;
+      }
+
+      const jsonStr = JSON.stringify({ updatedAt: new Date().toISOString(), ...payloadObj }, null, 2);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      const contentB64 = btoa(bin);
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Respaldo TuTurnoAhorra ${new Date().toISOString()}`,
+          content: contentB64,
+          ...(sha ? { sha } : {})
+        })
+      });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || 'No se pudo guardar el respaldo en GitHub.');
+      }
+    }
+
+    function openMemberModal() {
+      const email = state.currentEmail;
+      if (!email || !state.members[email]) return;
+      renderMemberPanel();
+      document.getElementById('memberModal').classList.remove('hidden');
+    }
+
+    function closeMemberModalToBackground() {
+      document.getElementById('memberModal').classList.add('hidden');
+    }
+
+    function renderMemberPanel() {
+      const email = state.currentEmail;
+      const reopenBtn = document.getElementById('btnReopenMemberPanel');
+      const quickLogoutBtn = document.getElementById('btnQuickLogout');
+
+      if (!email || !state.members[email]) {
+        document.getElementById('memberModal').classList.add('hidden');
+        reopenBtn.classList.add('hidden');
+        quickLogoutBtn.classList.add('hidden');
+        return;
+      }
+
+      reopenBtn.classList.remove('hidden');
+      quickLogoutBtn.classList.remove('hidden');
+
+      const m = state.members[email];
+      document.getElementById('memberGreeting').textContent = `Hola, ${m.nombre || ''} ${m.apellido || ''}`.trim();
+      document.getElementById('memberKycBadge').innerHTML = m.kycApproved
+        ? `<span class="badge badge-ok">Perfil verificado</span>`
+        : m.kycSubmitted
+          ? `<span class="badge badge-warn">Verificación enviada — en revisión</span>`
+          : `<span class="badge badge-base">Completa tu verificación</span>`;
+
+      document.getElementById('kycOccupation').value = m.occupation || 'Emprendedora / Comercio';
+      document.getElementById('kycWorkplace').value = m.workplace || '';
+      document.getElementById('kycAddress').value = m.address || '';
+      document.getElementById('kycCurrencyPref').value = m.currencyPref || 'Bolívares (tasa BCV del día)';
+      document.getElementById('kycEmergencyContact').value = m.emergencyContact || '';
+
+      populatePaymentGroupSelect(email);
+      renderMemberGroups(m);
+      renderMemberPayments(email);
+    }
+
+    function populatePaymentGroupSelect(email) {
+      const sel = document.getElementById('payGroupSelect');
+      if (!sel) return;
+      const groups = state.cooperatives || [];
+      const options = groups.map(g => {
+        const mySlot = (g.slots || []).find(s => s.email === email);
+        const turnLabel = mySlot ? ` — Tu turno #${mySlot.slotNumber}` : '';
+        return `<option value="${esc(g.title)}${esc(turnLabel)}">${esc(g.title)}${esc(turnLabel)}</option>`;
+      });
+      options.push(`<option value="Aporte / Cooperativa General">Aporte / Cooperativa General</option>`);
+      sel.innerHTML = options.join('');
+    }
+
+    function renderMemberGroups(member) {
+      const box = document.getElementById('memberGroupsList');
+      const list = state.cooperatives || [];
+      const rate = Number(state.config.bcvRate) > 0 ? Number(state.config.bcvRate) : 50.0;
+
+      if (!list.length) {
+        box.innerHTML = `<p class="card-sub">Aún no hay cooperativas publicadas. Pronto se abrirán los cupos.</p>`;
+        return;
+      }
+
+      box.innerHTML = list.map(g => {
+        const taken = (g.slots || []).filter(s => s.email).length;
+        const mySlot = (g.slots || []).find(s => s.email === member.email);
+        const isBs = g.currency === 'BS';
+        const amount = Number(g.quotaAmount ?? g.quotaUsd ?? 0);
+        const totalSlots = Number(g.totalSlots || 0);
+
+        const cuotaTexto = isBs
+          ? `Cuota fija: <strong>${formatBs(amount)}</strong> • Pozo estimado: <strong>${formatBs(amount * totalSlots)}</strong>`
+          : `Cuota: <strong>$${amount.toFixed(2)}</strong> (${formatBs(amount * rate)} a tasa BCV) • Pozo estimado: <strong>$${(amount * totalSlots).toFixed(2)}</strong> (${formatBs(amount * totalSlots * rate)})`;
+
+        return `
+          <div class="item-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong>${esc(g.title)}</strong> <span class="badge badge-base">${esc(g.frequency)}</span> <span class="badge ${isBs ? 'badge-ok' : 'badge-warn'}">${isBs ? 'En Bolívares (Bs)' : 'En Dólares (USD)'}</span><br/>
+                <span class="card-sub" style="margin:0;">${cuotaTexto} • Cupos: ${taken}/${totalSlots}</span>
+              </div>
+              <div>
+                ${mySlot
+                  ? `<span class="badge badge-ok">Tu turno: #${mySlot.slotNumber}</span>`
+                  : taken < totalSlots
+                    ? `<button type="button" class="btn btn-primary btn-sm" onclick="window.__joinCooperative('${esc(g.id)}')">Solicitar cupo</button>`
+                    : `<span class="badge badge-warn">Cupos completos</span>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMemberPayments(email) {
+      const box = document.getElementById('memberPaymentsList');
+      const mine = (state.payments || []).filter(p => p.email === email);
+      if (!mine.length) {
+        box.innerHTML = `<p class="card-sub">Aún no has reportado comprobantes de pago.</p>`;
+        return;
+      }
+
+      box.innerHTML = mine.map(p => {
+        const badgeClass = p.status === 'Aprobado' ? 'badge-ok' : p.status === 'Rechazado' ? 'badge-warn' : 'badge-base';
+        return `
+          <div class="item-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong>${esc(p.groupLabel)}</strong> — <span class="badge ${badgeClass}">${esc(p.status || 'En revisión')}</span><br/>
+                <span class="card-sub" style="margin:0;">Banco: <strong>${esc(p.bank)}</strong> • Ref: <strong>${esc(p.reference)}</strong> • Tel: ${esc(p.phone)} • Monto: <strong>${esc(p.amountText)}</strong></span>
+              </div>
+              ${p.receiptUrl ? `<a class="btn btn-secondary btn-sm" href="${esc(p.receiptUrl)}" target="_blank" rel="noopener noreferrer">Ver comprobante</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminTabs() {
+      const rate = Number(state.config.bcvRate) > 0 ? Number(state.config.bcvRate) : 50.0;
+      const gBox = document.getElementById('adminGroupsList');
+      const groups = state.cooperatives || [];
+
+      gBox.innerHTML = groups.length ? groups.map(g => {
+        const taken = (g.slots || []).filter(s => s.email).length;
+        const isBs = g.currency === 'BS';
+        const amount = Number(g.quotaAmount ?? g.quotaUsd ?? 0);
+        const detalleMonto = isBs
+          ? `${formatBs(amount)} (Monto en Bs)`
+          : `$${amount.toFixed(2)} (${formatBs(amount * rate)} BCV)`;
+
+        const slotsHtml = (g.slots || []).map(s => `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-top:1px dashed var(--border); flex-wrap:wrap;">
+            <span style="font-size:0.84rem;"><strong>Turno #${s.slotNumber}:</strong> ${s.email ? esc(s.email) : '<em style="color:var(--muted);">Libre</em>'}</span>
+            ${s.email
+              ? `<button type="button" class="btn btn-secondary btn-sm" onclick="window.__removeSlotMember('${esc(g.id)}', ${s.slotNumber})">Quitar del turno</button>`
+              : `<button type="button" class="btn btn-secondary btn-sm" onclick="window.__assignSlotMember('${esc(g.id)}', ${s.slotNumber})">Poner correo</button>`
+            }
+          </div>
+        `).join('');
+
+        return `
+          <div class="item-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+              <div>
+                <strong>${esc(g.title)}</strong> (${esc(g.frequency)}) — ${detalleMonto} • Cupos ocupados: ${taken}/${g.totalSlots}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.__editCooperative('${esc(g.id)}')">Editar</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="window.__deleteCooperative('${esc(g.id)}')">Eliminar</button>
+              </div>
+            </div>
+            ${slotsHtml}
+          </div>
+        `;
+      }).join('') : `<p class="card-sub">No hay cooperativas creadas todavía.</p>`;
+
+      const mBox = document.getElementById('adminMembersList');
+      const members = Object.values(state.members);
+      mBox.innerHTML = members.length ? members.map(m => `
+        <div class="item-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong>${esc(m.nombre)} ${esc(m.apellido)}</strong> (${esc(m.email)})<br/>
+              <span class="card-sub" style="margin:0;">Cédula: ${esc(m.cedula || '-')} • Tel: ${esc(m.telefono || '-')} • Ocupación: ${esc(m.occupation || '-')} (${esc(m.workplace || '-')})</span><br/>
+              <span class="card-sub" style="margin:0;">Dirección: ${esc(m.address || '-')} • Preferencia: ${esc(m.currencyPref || '-')} • Respaldo: ${esc(m.emergencyContact || '-')}</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="window.__toggleApproveMember('${esc(m.email)}')">
+                ${m.kycApproved ? 'Quitar aprobación' : 'Aprobar perfil'}
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="window.__deleteMember('${esc(m.email)}')">
+                Quitar usuario
+              </button>
+            </div>
+          </div>
+          <p class="card-sub" style="margin:8px 0 0;">
+            ${m.cedulaDocUrl ? `<a href="${esc(m.cedulaDocUrl)}" target="_blank" rel="noopener noreferrer">Ver Cédula</a> • ` : ''}
+            ${m.selfieDocUrl ? `<a href="${esc(m.selfieDocUrl)}" target="_blank" rel="noopener noreferrer">Ver Selfie</a> • ` : ''}
+            ${m.rifDocUrl ? `<a href="${esc(m.rifDocUrl)}" target="_blank" rel="noopener noreferrer">Ver RIF</a>` : ''}
+          </p>
+        </div>
+      `).join('') : `<p class="card-sub">No hay participantes registrados todavía.</p>`;
+
+      const pBox = document.getElementById('adminPaymentsList');
+      const payments = state.payments || [];
+      pBox.innerHTML = payments.length ? payments.map(p => {
+        const badgeClass = p.status === 'Aprobado' ? 'badge-ok' : p.status === 'Rechazado' ? 'badge-warn' : 'badge-base';
+        return `
+          <div class="item-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <strong>${esc(p.memberName || p.email)}</strong> (${esc(p.email)}) • <span class="badge ${badgeClass}">${esc(p.status || 'En revisión')}</span><br/>
+                <span class="card-sub" style="margin:0;">Grupo: <strong>${esc(p.groupLabel)}</strong> • Monto: <strong>${esc(p.amountText)}</strong></span><br/>
+                <span class="card-sub" style="margin:0;">Banco: <strong>${esc(p.bank)}</strong> • Referencia: <strong>${esc(p.reference)}</strong> • Teléfono: <strong>${esc(p.phone)}</strong></span>
+                ${p.notes ? `<br/><span class="card-sub" style="margin:0;">Nota: ${esc(p.notes)}</span>` : ''}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                ${p.receiptUrl ? `<a class="btn btn-secondary btn-sm" href="${esc(p.receiptUrl)}" target="_blank" rel="noopener noreferrer">Ver comprobante</a>` : ''}
+                <button type="button" class="btn btn-primary btn-sm" onclick="window.__setPaymentStatus('${esc(p.id)}', 'Aprobado')">Aprobar pago</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="window.__setPaymentStatus('${esc(p.id)}', 'Rechazado')">Rechazar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="card-sub">No hay comprobantes de pago reportados todavía.</p>`;
+
+      const c = state.config;
+      document.getElementById('cfgAnnouncementTitle').value = c.announcementTitle || 'Avisos y Novedades';
+      document.getElementById('cfgAnnouncementText').value = c.announcementText || '';
+      document.getElementById('cfgBcvRate').value = c.bcvRate || 50.0;
+      document.getElementById('cfgBgGif').value = c.bgGif || '';
+      document.getElementById('cfgPublicStateUrl').value = c.publicStateUrl || '';
+      document.getElementById('cfgAdminNotifyEmail').value = c.adminNotifyEmail || '';
+      document.getElementById('cfgEjsService').value = c.ejsService || '';
+      document.getElementById('cfgEjsTemplate').value = c.ejsTemplate || '';
+      document.getElementById('cfgEjsKey').value = c.ejsKey || '';
+      document.getElementById('cfgFbApiKey').value = c.fbApiKey || '';
+      document.getElementById('cfgFbAuthDomain').value = c.fbAuthDomain || '';
+      document.getElementById('cfgFbProjectId').value = c.fbProjectId || '';
+      document.getElementById('cfgFbAppId').value = c.fbAppId || '';
+      document.getElementById('cfgCloudName').value = c.cloudName || '';
+      document.getElementById('cfgUploadPreset').value = c.uploadPreset || '';
+      document.getElementById('cfgGhOwner').value = c.ghOwner || '';
+      document.getElementById('cfgGhRepo').value = c.ghRepo || '';
+      document.getElementById('cfgGhPath').value = c.ghPath || 'expedientes_cooperativas.json';
+      document.getElementById('cfgGhToken').value = c.ghToken || '';
+      document.getElementById('cfgSecretPin').value = c.secretPin || '1234';
+    }
+
+    window.__joinCooperative = async function(groupId) {
+      const email = state.currentEmail;
+      if (!email) return;
+      const grp = state.cooperatives.find(g => g.id === groupId);
+      if (!grp) return;
+      if ((grp.slots || []).some(s => s.email === email)) {
+        notify('Ya tienes un cupo asignado en este grupo.');
+        return;
+      }
+      const freeSlot = (grp.slots || []).find(s => !s.email);
+      if (!freeSlot) {
+        notify('No quedan cupos disponibles en este grupo.');
+        return;
+      }
+      freeSlot.email = email;
+      freeSlot.assignedAt = new Date().toISOString();
+      saveState();
+      renderMemberPanel();
+      notify(`Cupo #${freeSlot.slotNumber} asignado en ${grp.title}.`);
+      const m = state.members[email];
+      notifyAdminAlert(`Cupo #${freeSlot.slotNumber} tomado en ${grp.title} por ${m?.nombre || email}`);
+      try {
+        await backupToGitHub(buildBackupPayload(), state.config);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+    window.__toggleApproveMember = async function(email) {
+      const m = state.members[email];
+      if (!m) return;
+      m.kycApproved = !m.kycApproved;
+      saveState();
+      renderMemberPanel();
+      renderAdminTabs();
+      notify(`Estado de ${m.nombre} actualizado.`);
+      try {
+        await backupToGitHub(buildBackupPayload(), state.config);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+    window.__setPaymentStatus = async function(paymentId, status) {
+      const p = (state.payments || []).find(item => item.id === paymentId);
+      if (!p) return;
+      p.status = status;
+      saveState();
+      renderAdminTabs();
+      renderMemberPanel();
+      notify(`Pago marcado como ${status}.`);
+      try {
+        await backupToGitHub(buildBackupPayload(), state.config);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+    window.__editCooperative = async function(groupId) {
+      const grp = (state.cooperatives || []).find(g => g.id === groupId);
+      if (!grp) return;
+
+      const newTitle = prompt('Nuevo nombre de la cooperativa o publicación:', grp.title);
+      if (newTitle === null) return;
+      const cleanTitle = newTitle.trim();
+      if (!cleanTitle) {
+        notify('El nombre no puede quedar vacío.');
+        return;
+      }
+
+      const currentAmount = Number(grp.quotaAmount ?? grp.quotaUsd ?? 0);
+      const newAmountRaw = prompt(
+        `Nuevo monto de cuota (${grp.currency === 'BS' ? 'en Bs' : 'en USD'}):`,
+        String(currentAmount)
+      );
+      if (newAmountRaw === null) return;
+      const newAmount = parseMoneyInput(newAmountRaw);
+      if (isNaN(newAmount) || newAmount <= 0) {
+        notify('Ingresa un monto válido mayor que cero.');
+        return;
+      }
+
+      grp.title = cleanTitle;
+      grp.quotaAmount = newAmount;
+      if (grp.currency === 'BS') {
+        grp.amountBs = newAmount;
+      } else {
+        grp.quotaUsd = newAmount;
+        grp.amountUsd = newAmount;
+      }
+
+      saveState();
+      renderAdminTabs();
+      renderMemberPanel();
+      notify('Publicación actualizada.');
+      try {
+        await backupToGitHub(buildBackupPayload(), state.config);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+    window.__deleteCooperative = async function(groupId) {
+      state.cooperatives = (state.cooperatives || []).filter(g => g.id !== groupId);
+      saveState();
+      renderAdminTabs();
+      renderMemberPanel();
+      notify('Cooperativa eliminada del sistema.');
+      try {
+        await backupToGitHub(buildBackupPayload(), state.config);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+    window.__removeSlotMember = async function(groupId, slotNumber) {
+      const grp = (state.cooperatives || []).find(g => g.id === groupId);
+      if (!grp) return;
+      const slot = (grp.slots || []).find(s => s.slotNumber === slotNumber);
+      if (!slot) return;
+      slot.email = '';
+      delete slot.assignedAt;
+      saveState();
+      renderAdminTabs();
+      renderMemberPanel();
+      notify(`Turno #${slotNumber} liberado.`);
+      try {
+        await backupToGitHub(buildBackupPayload(), state.config);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+    window.__assignSlotMember = async function(groupId, slotNumber) {
+      const email = prompt('Escribe el correo electrónico de la participante para este turno:');
+      if (!email || !email.trim()) return;
+      const cleanEmail = email.trim().toLowerCase();
+      const grp = (state.cooperatives || []).find(g => g.id === groupId);
+      if (!grp) return;
+      const slot = (grp.slots || []).find(s => s.slotNumber === slotNumber);
+      if (!slot) return;
+      slot.email = cleanEmail;
+      slot.assignedAt = new Date().toISOString();
+      saveState();
+      renderAdminTabs();
+      renderMemberPanel();
+      notify(`Turno #${slotNumber} asignado a ${cleanEmail}.`);
+      try {
+        await backupToGitHub(buildBackupPayload(), state.config);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+    window.__deleteMember = async function(email) {
+      delete state.members[email];
+      if (state.currentEmail === email) state.currentEmail = null;
+      (state.cooperatives || []).forEach(g => {
+        (g.slots || []).forEach(s => {
+          if (s.email === email) s.email = '';
+        });
+      });
+      saveState();
+      renderAdminTabs();
+      renderMemberPanel();
+      notify('Usuario quitado del sistema.');
+      try {
+        await backupToGitHub(buildBackupPayload(), state.config);
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      clearAuthInputs();
+      setTimeout(clearAuthInputs, 250);
+      applyAppearanceAndBcv();
+      renderMemberPanel();
+      await hydrateSharedPublicData();
+
+      document.getElementById('calcUsdInput').addEventListener('input', updateBsCalculation);
+
+      document.getElementById('btnReopenMemberPanel').addEventListener('click', openMemberModal);
+      document.getElementById('btnMinimizeMemberPanel').addEventListener('click', closeMemberModalToBackground);
+
+      // Modal Términos y Condiciones
+      document.getElementById('btnOpenTermsModal').addEventListener('click', () => {
+        document.getElementById('termsModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseTermsModal').addEventListener('click', () => {
+        document.getElementById('termsModal').classList.add('hidden');
+      });
+      document.getElementById('btnCancelTermsModal').addEventListener('click', () => {
+        document.getElementById('termsModal').classList.add('hidden');
+      });
+      document.getElementById('btnConfirmTermsModal').addEventListener('click', () => {
+        const chk = document.getElementById('acceptTermsCheckbox');
+        if (chk) chk.checked = true;
+        document.getElementById('termsModal').classList.add('hidden');
+        notify('Términos y condiciones aceptados.');
+      });
+
+      document.getElementById('tabRegister').addEventListener('click', () => {
+        document.getElementById('registerPanel').classList.remove('hidden');
+        document.getElementById('loginPanel').classList.add('hidden');
+        document.getElementById('tabRegister').classList.add('btn-primary');
+        document.getElementById('tabRegister').classList.remove('btn-secondary');
+        document.getElementById('tabLogin').classList.add('btn-secondary');
+        document.getElementById('tabLogin').classList.remove('btn-primary');
+        clearAuthInputs();
+      });
+
+      document.getElementById('tabLogin').addEventListener('click', () => {
+        document.getElementById('registerPanel').classList.add('hidden');
+        document.getElementById('loginPanel').classList.remove('hidden');
+        document.getElementById('tabLogin').classList.add('btn-primary');
+        document.getElementById('tabLogin').classList.remove('btn-secondary');
+        document.getElementById('tabRegister').classList.add('btn-secondary');
+        document.getElementById('tabRegister').classList.remove('btn-primary');
+        clearAuthInputs();
+      });
+
+      document.getElementById('btnSendOtp').addEventListener('click', async () => {
+        const nombre = document.getElementById('regNombre').value.trim();
+        const apellido = document.getElementById('regApellido').value.trim();
+        const cedula = document.getElementById('regCedula').value.trim();
+        const telefono = document.getElementById('regTelefono').value.trim();
+        const email = document.getElementById('regEmail').value.trim().toLowerCase();
+        const accepted = document.getElementById('acceptTermsCheckbox')?.checked;
+
+        if (!nombre || !apellido || !email || !email.includes('@')) {
+          notify('Completa nombre, apellido y un correo válido.');
+          return;
+        }
+        if (!accepted) {
+          notify('Debes leer y aceptar los Términos y Condiciones.');
+          return;
+        }
+
+        pendingUser = { nombre, apellido, cedula, telefono, email, acceptedTermsAt: new Date().toISOString() };
+        otpCode = String(Math.floor(100000 + Math.random() * 900000));
+
+        try {
+          await sendVerificationCode(email, otpCode);
+          document.getElementById('otpBox').classList.remove('hidden');
+          notify('Código enviado. Revísalo e introdúcelo aquí.');
+        } catch (err) {
+          console.error('EmailJS error:', err);
+          notify('Error al solicitar código: ' + (err.text || err.message || 'revisa EmailJS'));
+        }
+      });
+
+      document.getElementById('btnVerifyOtp').addEventListener('click', async () => {
+        const code = document.getElementById('otpInput').value.trim();
+        if (!pendingUser || code !== otpCode) {
+          notify('El código no coincide.');
+          return;
+        }
+        const key = pendingUser.email;
+        const remote = await fetchMemberFirestore(key);
+        const baseRecord = {
+          email: key,
+          nombre: pendingUser.nombre,
+          apellido: pendingUser.apellido,
+          cedula: pendingUser.cedula,
+          telefono: pendingUser.telefono,
+          verifiedEmail: true,
+          acceptedTerms: true,
+          acceptedTermsAt: pendingUser.acceptedTermsAt,
+          kycSubmitted: false,
+          kycApproved: false
+        };
+        state.members[key] = remote ? { ...baseRecord, ...remote, verifiedEmail: true } : baseRecord;
+        state.currentEmail = key;
+        notifyAdminAlert(`Nuevo registro: ${baseRecord.nombre} ${baseRecord.apellido} (${key})`);
+        pendingUser = null;
+        otpCode = '';
+        saveState();
+        openMemberModal();
+        notify('¡Cuenta creada! Se abrió tu panel privado.');
+      });
+
+      document.getElementById('btnLoginOnlyEmail').addEventListener('click', async () => {
+        const email = document.getElementById('loginEmailInput').value.trim().toLowerCase();
+        if (!email) {
+          notify('Escribe tu correo electrónico.');
+          return;
+        }
+        if (!state.members[email]) {
+          const remote = await fetchMemberFirestore(email);
+          if (remote) state.members[email] = remote;
+        }
+        if (!state.members[email]) {
+          notify('Ese correo no está registrado. Regístrate primero.');
+          return;
+        }
+        state.currentEmail = email;
+        saveState();
+        openMemberModal();
+        notify('Sesión iniciada. Abriendo tu panel privado.');
+      });
+
+      function doLogout() {
+        state.currentEmail = null;
+        clearAuthInputs();
+        saveState();
+        renderMemberPanel();
+        notify('Sesión cerrada.');
+      }
+
+      document.getElementById('btnLogoutUser').addEventListener('click', doLogout);
+      document.getElementById('btnQuickLogout').addEventListener('click', doLogout);
+
+      document.getElementById('btnSaveMemberKyc').addEventListener('click', async () => {
+        const m = state.currentEmail ? state.members[state.currentEmail] : null;
+        if (!m) return;
+
+        const occupation = document.getElementById('kycOccupation').value;
+        const workplace = document.getElementById('kycWorkplace').value.trim();
+        const address = document.getElementById('kycAddress').value.trim();
+        const currencyPref = document.getElementById('kycCurrencyPref').value;
+        const emergencyContact = document.getElementById('kycEmergencyContact').value.trim();
+
+        const cedFile = document.getElementById('kycCedulaFile').files[0];
+        const selfFile = document.getElementById('kycSelfieFile').files[0];
+        const rifFile = document.getElementById('kycRifFile').files[0];
+
+        if (!address || !workplace) {
+          notify('Completa tu dirección exacta y el lugar donde trabajas.');
+          return;
+        }
+
+        try {
+          if (cedFile) m.cedulaDocUrl = await uploadToCloudinary(cedFile, state.config);
+          if (selfFile) m.selfieDocUrl = await uploadToCloudinary(selfFile, state.config);
+          if (rifFile) m.rifDocUrl = await uploadToCloudinary(rifFile, state.config);
+
+          m.occupation = occupation;
+          m.workplace = workplace;
+          m.address = address;
+          m.currencyPref = currencyPref;
+          m.emergencyContact = emergencyContact;
+          m.kycSubmitted = true;
+
+          saveState();
+          renderMemberPanel();
+          notifyAdminAlert(`Verificación enviada por ${m.nombre} ${m.apellido} (${m.email})`);
+          await backupToGitHub(buildBackupPayload(), state.config);
+          notify('Verificación guardada correctamente.');
+        } catch (err) {
+          notify(err.message || 'Error al guardar la verificación.');
+        }
+      });
+
+      document.getElementById('btnSubmitPaymentProof').addEventListener('click', async () => {
+        const email = state.currentEmail;
+        if (!email || !state.members[email]) return;
+        const member = state.members[email];
+
+        const groupLabel = document.getElementById('payGroupSelect').value || 'Cooperativa';
+        const bank = document.getElementById('payBankName').value.trim();
+        const reference = document.getElementById('payReference').value.trim();
+        const phone = document.getElementById('payPhone').value.trim();
+        const rawAmount = parseMoneyInput(document.getElementById('payAmount').value);
+        const notes = document.getElementById('payNotes').value.trim();
+        const file = document.getElementById('payReceiptFile').files[0];
+
+        if (!bank || !reference || !phone || isNaN(rawAmount) || rawAmount <= 0) {
+          notify('Completa banco, número de referencia, teléfono y un monto válido.');
+          return;
+        }
+
+        const amountText = formatBs(rawAmount);
+
+        try {
+          let receiptUrl = '';
+          if (file) {
+            receiptUrl = await uploadToCloudinary(file, state.config);
+          }
+
+          const record = {
+            id: 'PAY-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900),
+            email,
+            memberName: `${member.nombre || ''} ${member.apellido || ''}`.trim() || email,
+            groupLabel,
+            bank,
+            reference,
+            phone,
+            amountNumber: rawAmount,
+            amountText,
+            notes,
+            receiptUrl,
+            status: 'En revisión',
+            createdAt: new Date().toLocaleString('es-VE')
+          };
+
+          state.payments.unshift(record);
+          document.getElementById('payBankName').value = '';
+          document.getElementById('payReference').value = '';
+          document.getElementById('payPhone').value = '';
+          document.getElementById('payAmount').value = '';
+          document.getElementById('payNotes').value = '';
+          document.getElementById('payReceiptFile').value = '';
+
+          saveState();
+          renderMemberPanel();
+          renderAdminTabs();
+          notify('Comprobante enviado para verificación.');
+          notifyAdminAlert(`Pago reportado (${reference} - ${amountText}) por ${record.memberName}`);
+          await backupToGitHub(buildBackupPayload(), state.config);
+        } catch (err) {
+          notify(err.message || 'No se pudo enviar el comprobante.');
+        }
+      });
+
+      document.querySelectorAll('[data-mtab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-mtab]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('mTabProfile').classList.toggle('hidden', btn.dataset.mtab !== 'mTabProfile');
+          document.getElementById('mTabGroups').classList.toggle('hidden', btn.dataset.mtab !== 'mTabGroups');
+          document.getElementById('mTabPayments').classList.toggle('hidden', btn.dataset.mtab !== 'mTabPayments');
+        });
+      });
+
+      document.getElementById('brandTrigger').addEventListener('dblclick', () => {
+        const pin = prompt('Ingresa el PIN de administración:');
+        if (pin === null) return;
+        if (pin.trim() === (state.config.secretPin || '1234')) {
+          document.getElementById('secretAdminModal').classList.remove('hidden');
+          renderAdminTabs();
+          notify('Panel secreto abierto en ventana privada.');
+        } else {
+          notify('PIN incorrecto.');
+        }
+      });
+
+      document.getElementById('btnCloseSecretPanel').addEventListener('click', () => {
+        document.getElementById('secretAdminModal').classList.add('hidden');
+      });
+
+      document.querySelectorAll('[data-stab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-stab]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('sTabGroups').classList.toggle('hidden', btn.dataset.stab !== 'sTabGroups');
+          document.getElementById('sTabMembers').classList.toggle('hidden', btn.dataset.stab !== 'sTabMembers');
+          document.getElementById('sTabPayments').classList.toggle('hidden', btn.dataset.stab !== 'sTabPayments');
+          document.getElementById('sTabStorage').classList.toggle('hidden', btn.dataset.stab !== 'sTabStorage');
+        });
+      });
+
+      document.getElementById('btnCreateCooperative').addEventListener('click', async () => {
+        const title = document.getElementById('grpTitle').value.trim();
+        const frequency = document.getElementById('grpFrequency').value;
+        const rawUsd = parseMoneyInput(document.getElementById('grpAmountUsd').value);
+        const rawBs = parseMoneyInput(document.getElementById('grpAmountBs').value);
+        const hasUsd = !isNaN(rawUsd) && rawUsd > 0;
+        const hasBs = !isNaN(rawBs) && rawBs > 0;
+        const totalSlots = parseInt(document.getElementById('grpSlots').value, 10);
+        const startDate = document.getElementById('grpStartDate').value;
+
+        if (!title || (!hasUsd && !hasBs) || isNaN(totalSlots) || totalSlots < 2) {
+          notify('Completa el nombre, al menos un monto (en USD o en Bs) y al menos 2 cupos.');
+          return;
+        }
+
+        const currency = hasBs && !hasUsd ? 'BS' : 'USD';
+        const quotaAmount = currency === 'BS' ? rawBs : rawUsd;
+
+        const slots = [];
+        for (let i = 1; i <= totalSlots; i++) {
+          slots.push({ slotNumber: i, email: '' });
+        }
+
+        state.cooperatives.unshift({
+          id: 'COOP-' + Math.floor(1000 + Math.random() * 9000),
+          title,
+          frequency,
+          currency,
+          quotaAmount,
+          amountUsd: hasUsd ? rawUsd : 0,
+          amountBs: hasBs ? rawBs : 0,
+          totalSlots,
+          startDate,
+          slots,
+          createdAt: new Date().toLocaleDateString()
+        });
+
+        document.getElementById('grpTitle').value = '';
+        document.getElementById('grpAmountUsd').value = '';
+        document.getElementById('grpAmountBs').value = '';
+        document.getElementById('grpSlots').value = '';
+
+        saveState();
+        renderAdminTabs();
+        renderMemberPanel();
+        notify('Cooperativa agregada y publicada.');
+        try {
+          await backupToGitHub(buildBackupPayload(), state.config);
+        } catch (e) {
+          console.warn(e);
+        }
+      });
+
+      document.getElementById('btnSaveAllConfig').addEventListener('click', async () => {
+        const c = state.config;
+        c.announcementTitle = document.getElementById('cfgAnnouncementTitle').value.trim() || 'Avisos y Novedades';
+        c.announcementText = document.getElementById('cfgAnnouncementText').value.trim();
+
+        const rateVal = parseMoneyInput(document.getElementById('cfgBcvRate').value);
+        if (!isNaN(rateVal) && rateVal > 0) c.bcvRate = rateVal;
+
+        c.bgGif = document.getElementById('cfgBgGif').value.trim();
+        c.publicStateUrl = document.getElementById('cfgPublicStateUrl').value.trim();
+        c.adminNotifyEmail = document.getElementById('cfgAdminNotifyEmail').value.trim();
+        c.ejsService = document.getElementById('cfgEjsService').value.trim();
+        c.ejsTemplate = document.getElementById('cfgEjsTemplate').value.trim();
+        c.ejsKey = document.getElementById('cfgEjsKey').value.trim();
+        c.fbApiKey = document.getElementById('cfgFbApiKey').value.trim();
+        c.fbAuthDomain = document.getElementById('cfgFbAuthDomain').value.trim();
+        c.fbProjectId = document.getElementById('cfgFbProjectId').value.trim();
+        c.fbAppId = document.getElementById('cfgFbAppId').value.trim();
+        c.cloudName = document.getElementById('cfgCloudName').value.trim();
+        c.uploadPreset = document.getElementById('cfgUploadPreset').value.trim();
+        c.ghOwner = document.getElementById('cfgGhOwner').value.trim();
+        c.ghRepo = document.getElementById('cfgGhRepo').value.trim();
+        c.ghPath = document.getElementById('cfgGhPath').value.trim() || 'expedientes_cooperativas.json';
+        c.ghToken = document.getElementById('cfgGhToken').value.trim();
+
+        const newPin = document.getElementById('cfgSecretPin').value.trim();
+        if (newPin) c.secretPin = newPin;
+
+        saveState();
+        applyAppearanceAndBcv();
+        renderMemberPanel();
+        renderAdminTabs();
+        notify('Configuración guardada.');
+        try {
+          await backupToGitHub(buildBackupPayload(), state.config);
+        } catch (e) {
+          console.warn(e);
+        }
+      });
+
+      document.getElementById('btnBackupNow').addEventListener('click', async () => {
+        try {
+          await backupToGitHub(buildBackupPayload(), state.config);
+          notify('Respaldo guardado en GitHub.');
+        } catch (err) {
+          notify('Error en respaldo: ' + (err.message || 'revisa los datos de GitHub'));
+        }
+      });
+    });
+  </script>
+</body>
+</html>
